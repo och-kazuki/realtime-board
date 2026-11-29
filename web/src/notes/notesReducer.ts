@@ -12,7 +12,8 @@ export type NotesAction =
   | { type: "noteCreated"; id: string; x: number; y: number }
   | { type: "noteMoved"; id: string; x: number; y: number }
   | { type: "noteTextUpdated"; id: string; text: string }
-  | { type: "noteDeleted"; id: string };
+  | { type: "noteDeleted"; id: string }
+  | { type: "notesReplaced"; notes: readonly Note[] };
 
 // 同じ位置への移動や同じ文字への変更も、ここでは弾かずに反映する。
 // M2 ではサーバーから届いた操作をそのまま反映し、重なりの順番をサーバーと
@@ -57,6 +58,10 @@ export function notesReducer(
       }
       return notes.filter((note) => note.id !== action.id);
     }
+    // 置き換える一覧の位置や文字は、範囲に収めたり確かめたりしない。サーバーが受け付けた
+    // 操作だけでできた一覧なので、ここで直すとサーバーの一覧と食い違ってしまう。
+    case "notesReplaced":
+      return action.notes;
   }
 }
 

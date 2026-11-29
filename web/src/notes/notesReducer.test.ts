@@ -206,3 +206,34 @@ describe("付箋の削除", () => {
     expect(result).toBe(notes);
   });
 });
+
+describe("一覧の置き換え", () => {
+  test("今の一覧を捨てて、渡した一覧に並び順もそのまま置き換える", () => {
+    const notes = buildNotes(buildNote("a"), buildNote("b"));
+    const replacement = buildNotes(
+      buildNote("c", { text: "上", x: 10, y: 20 }),
+      buildNote("b", { text: "サーバーの文字" }),
+    );
+
+    const result = notesReducer(notes, {
+      type: "notesReplaced",
+      notes: replacement,
+    });
+
+    expect(result).toEqual([
+      { id: "c", text: "上", x: 10, y: 20 },
+      { id: "b", text: "サーバーの文字", x: 0, y: 0 },
+    ]);
+  });
+
+  test("空の一覧にも置き換える", () => {
+    const notes = buildNotes(buildNote("a"));
+
+    const result = notesReducer(notes, {
+      type: "notesReplaced",
+      notes: buildNotes(),
+    });
+
+    expect(result).toEqual([]);
+  });
+});
