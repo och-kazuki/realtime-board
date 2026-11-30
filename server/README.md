@@ -17,7 +17,7 @@ cd server
 go run ./cmd/board-server
 ```
 
-`127.0.0.1:8080` で待ち受け、`/ws` で WebSocket の接続を受け付けます。ほかのパソコンからはつなげません。
+`127.0.0.1:8080` で待ち受け、`/ws` で WebSocket の接続を受け付けます。ほかのパソコンからはつなげません。画面とつないで動かす手順は [web/README.md](../web/README.md) にあります。
 
 | 設定 | 初期値 | 内容 |
 |---|---|---|
@@ -27,6 +27,8 @@ go run ./cmd/board-server
 ```bash
 go run ./cmd/board-server -addr 127.0.0.1:9000 -allowed-origins localhost:5173
 ```
+
+待ち受けるアドレスを変えたときは、画面の開発サーバーの中継先（`web/vite.config.ts` の `server.proxy`）も合わせます。
 
 接続したときと切れたときに、そのときの接続の数をログに出します。
 
