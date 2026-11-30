@@ -20,6 +20,18 @@
   font-size: 18px;
 }
 
+.top-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.open-screen-count {
+  margin: 0;
+  font-size: 14px;
+  color: #57606a;
+}
+
 .add-note-button {
   padding: 6px 14px;
   border: 1px solid #b8962e;
@@ -29,8 +41,22 @@
   cursor: pointer;
 }
 
-.add-note-button:hover {
+.add-note-button:enabled:hover {
   background: #ffef7a;
+}
+
+.add-note-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* つながっていない間の覆いを、スクロールする領域の外に重ねるための入れ物 */
+.board-area {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
 /* ボードより広い画面では、ボードの外側がこの色で見える */
@@ -39,4 +65,6 @@
   min-height: 0;
   overflow: auto;
   background: #c9ced6;
+  /* 付箋の z-index をこの中だけで比べさせ、付箋がつながっていない間の覆いより上に出ないようにする */
+  isolation: isolate;
 }

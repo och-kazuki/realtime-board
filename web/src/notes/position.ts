@@ -35,7 +35,7 @@ export type VisibleArea = {
   height: number;
 };
 
-// 端に収めるのと整数にするのは、置くときに状態の関数がする。
+// 端に収めるのと整数にするのは、追加するときにボードのフックがする。
 export function calculateNotePositionAtCenter(area: VisibleArea): NotePosition {
   return {
     x: area.left + area.width / 2 - NOTE_SIZE.width / 2,

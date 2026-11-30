@@ -1,14 +1,29 @@
 import { useRef, useState } from "react";
 import "./App.css";
 import { BoardSurface } from "./components/BoardSurface";
+import { ConnectionOverlay } from "./components/ConnectionOverlay";
 import { calculateNotePositionAtCenter } from "./notes/position";
 import { useBoard } from "./notes/useBoard";
+import type { BoardConnection } from "./sync/boardConnection";
 
-export function App() {
-  const { notes, createNote, moveNote, updateNoteText, deleteNote } =
-    useBoard();
+export function App({ connection }: { connection: BoardConnection }) {
+  const {
+    notes,
+    connectionStatus,
+    openScreenCount,
+    createNote,
+    moveNote,
+    updateNoteText,
+    deleteNote,
+  } = useBoard(connection);
   const viewportRef = useRef<HTMLElement>(null);
-  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [startedEditingNoteId, setEditingNoteId] = useState<string | null>(
+    null,
+  );
+  const isConnected = connectionStatus === "connected";
+  // 接続が切れたら編集を終え、入力していた文字は確定せずに捨てる。送れない文字を入力欄に残すと、
+  // 確定できるように見えてしまうため。
+  const editingNoteId = isConnected ? startedEditingNoteId : null;
 
   function createNoteAtViewCenter() {
     const viewport = viewportRef.current;
@@ -48,25 +63,36 @@ export function App() {
     <div className="app">
       <header className="top-bar">
         <h1 className="app-name">リアルタイム共有ボード</h1>
-        <button
-          type="button"
-          className="add-note-button"
-          onClick={createNoteAtViewCenter}
-        >
-          付箋を追加
-        </button>
+        <div className="top-bar-actions">
+          {isConnected && openScreenCount !== null && (
+            <p className="open-screen-count">
+              {openScreenCount}人が開いています
+            </p>
+          )}
+          <button
+            type="button"
+            className="add-note-button"
+            disabled={!isConnected}
+            onClick={createNoteAtViewCenter}
+          >
+            付箋を追加
+          </button>
+        </div>
       </header>
-      <main ref={viewportRef} className="board-viewport">
-        <BoardSurface
-          notes={notes}
-          editingNoteId={editingNoteId}
-          onMoveNote={moveNote}
-          onDeleteNote={deleteNoteAndEndEditing}
-          onStartEditing={setEditingNoteId}
-          onConfirmEditing={confirmEditing}
-          onCancelEditing={cancelEditing}
-        />
-      </main>
+      <div className="board-area">
+        <main ref={viewportRef} className="board-viewport">
+          <BoardSurface
+            notes={notes}
+            editingNoteId={editingNoteId}
+            onMoveNote={moveNote}
+            onDeleteNote={deleteNoteAndEndEditing}
+            onStartEditing={setEditingNoteId}
+            onConfirmEditing={confirmEditing}
+            onCancelEditing={cancelEditing}
+          />
+        </main>
+        {!isConnected && <ConnectionOverlay status={connectionStatus} />}
+      </div>
     </div>
   );
 }

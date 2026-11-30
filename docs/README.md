@@ -31,7 +31,7 @@
 |---|---|---|
 | すべての段階 | [adr/README.md](adr/README.md)（確定した判断の一覧） | 判断が確定するたびに追加 |
 | M1 1人用のボード | [requirements/m1.md](requirements/m1.md)、[screens/board.md](screens/board.md)、[features/notes.md](features/notes.md) | 要件、画面設計、機能設計はレビュー済みで、確定した判断を ADR-013〜016 に残した。実装も済み、受け入れ条件を自動テストと、Chrome、Edge、Firefox での手動の確認で確かめた |
-| M2 みんなで見えるボード | [requirements/m2.md](requirements/m2.md)、[screens/board.md](screens/board.md)、[features/notes.md](features/notes.md)、[features/board-sync.md](features/board-sync.md)、[features/board-server.md](features/board-server.md)、[interfaces/messages.md](interfaces/messages.md) | 要件、画面設計、機能設計、取り決めはレビュー済みで、確定した判断を ADR-017〜021 に残した。実装はまだ |
+| M2 みんなで見えるボード | [requirements/m2.md](requirements/m2.md)、[screens/board.md](screens/board.md)、[features/notes.md](features/notes.md)、[features/board-sync.md](features/board-sync.md)、[features/board-server.md](features/board-server.md)、[interfaces/messages.md](interfaces/messages.md) | 要件、画面設計、機能設計、取り決めはレビュー済みで、確定した判断を ADR-017〜021 に残した。実装も済み、受け入れ条件を自動テストと、2つのブラウザでの手動の確認で確かめた |
 | M3〜M4 | その段階を始めるときに書く | まだ書いていない |
 
 最初に書いた設計メモ `design.md` は、M1 の設計書がそろったので削除しました。M2 以降で必要な部分は、git の履歴（コミット `97bd453` の `docs/design.md`）から取り出します。
