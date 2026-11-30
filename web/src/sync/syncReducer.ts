@@ -29,7 +29,13 @@ export const initialSyncState: SyncState = {
 
 export function syncReducer(state: SyncState, action: SyncAction): SyncState {
   switch (action.type) {
+    // ボードのフックは接続していないときは送らない。ただ、閉じた知らせを反映した画面を描き直す前に
+    // 操作されると、フックはまだ connected だと見て sent を渡す。結果が届かない操作を表示に残さない
+    // ため、ここでも加えない。
     case "sent":
+      if (state.connectionStatus !== "connected") {
+        return state;
+      }
       return {
         ...state,
         pendingOperations: [...state.pendingOperations, action.operation],

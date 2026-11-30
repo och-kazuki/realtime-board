@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { FakeSocket } from "../test/fakeSocket";
 import {
   type BoardConnection,
   type BoardSocket,
@@ -7,33 +8,6 @@ import {
   toBoardSocketUrl,
 } from "./boardConnection";
 import type { ClientMessage, ServerMessage } from "./messages";
-
-class FakeSocket implements BoardSocket {
-  readonly sentData: string[] = [];
-  onopen: ((event: Event) => void) | null = null;
-  onmessage: ((event: MessageEvent) => void) | null = null;
-  onclose: ((event: CloseEvent) => void) | null = null;
-
-  send(data: string): void {
-    this.sentData.push(data);
-  }
-
-  open(): void {
-    this.onopen?.(new Event("open"));
-  }
-
-  receive(data: unknown): void {
-    this.onmessage?.(new MessageEvent("message", { data }));
-  }
-
-  receiveMessage(message: ServerMessage): void {
-    this.receive(JSON.stringify(message));
-  }
-
-  closeByServer(): void {
-    this.onclose?.(new CloseEvent("close", { code: 1013 }));
-  }
-}
 
 function openWithFakeSocket(): {
   socket: FakeSocket;

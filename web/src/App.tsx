@@ -3,10 +3,11 @@ import "./App.css";
 import { BoardSurface } from "./components/BoardSurface";
 import { calculateNotePositionAtCenter } from "./notes/position";
 import { useBoard } from "./notes/useBoard";
+import type { BoardConnection } from "./sync/boardConnection";
 
-export function App() {
+export function App({ connection }: { connection: BoardConnection }) {
   const { notes, createNote, moveNote, updateNoteText, deleteNote } =
-    useBoard();
+    useBoard(connection);
   const viewportRef = useRef<HTMLElement>(null);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
 

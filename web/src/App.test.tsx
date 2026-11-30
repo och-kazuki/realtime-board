@@ -2,6 +2,21 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import { App } from "./App";
+import { openBoardConnection } from "./sync/boardConnection";
+import { FakeSocket } from "./test/fakeSocket";
+
+// 偽の WebSocket で接続し、空の snapshot を届けてから描く。サーバーは結果を返さないので、
+// 付箋の操作はどれも確定待ちのまま表示に出る。
+function renderApp(): void {
+  const socket = new FakeSocket();
+  const connection = openBoardConnection(
+    "ws://localhost:5173/ws",
+    () => socket,
+  );
+  socket.open();
+  socket.receiveMessage({ type: "snapshot", notes: [] });
+  render(<App connection={connection} />);
+}
 
 // jsdom は画面の配置を計算しないので、スクロールの位置と見えている大きさは
 // いつも 0 になる。テストでは要素にその値を持たせて、ブラウザでの状態を再現する。
@@ -33,7 +48,7 @@ async function addNoteWithText(user: UserEvent, text: string): Promise<void> {
 }
 
 test("開くとアプリの名前が見出しとして表示される", () => {
-  render(<App />);
+  renderApp();
 
   expect(
     screen.getByRole("heading", { name: "リアルタイム共有ボード" }),
@@ -41,7 +56,7 @@ test("開くとアプリの名前が見出しとして表示される", () => {
 });
 
 test("開くと、付箋のない空のボードが表示される", () => {
-  render(<App />);
+  renderApp();
 
   expect(screen.getByRole("main")).toBeInTheDocument();
   expect(screen.queryAllByRole("article")).toEqual([]);
@@ -50,7 +65,7 @@ test("開くと、付箋のない空のボードが表示される", () => {
 describe("付箋の追加", () => {
   test("「付箋を追加」を押すと、文字が空の付箋が1枚増える", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
 
     await user.click(screen.getByRole("button", { name: "付箋を追加" }));
 
@@ -60,7 +75,7 @@ describe("付箋の追加", () => {
 
   test("追加した付箋の入力欄にカーソルが入り、そのまま文字を入力できる", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
 
     await user.click(screen.getByRole("button", { name: "付箋を追加" }));
     await user.keyboard("メモ");
@@ -72,7 +87,7 @@ describe("付箋の追加", () => {
 
   test("付箋は、その真ん中が見えている範囲の真ん中に来るように置く", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     scrollViewport(screen.getByRole("main"), {
       scrollLeft: 1500,
       scrollTop: 800,
@@ -93,7 +108,7 @@ describe("付箋の追加", () => {
 describe("付箋の編集", () => {
   test("文字をダブルクリックして編集し、確定すると、付箋の文字が変わる", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await addNoteWithText(user, "買い物");
 
     await user.dblClick(screen.getByText("買い物"));
@@ -105,7 +120,7 @@ describe("付箋の編集", () => {
 
   test("編集を取り消すと、編集を始める前の文字に戻る", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await addNoteWithText(user, "買い物");
 
     await user.dblClick(screen.getByText("買い物"));
@@ -118,7 +133,7 @@ describe("付箋の編集", () => {
 
   test("編集中に「付箋を追加」を押すと、今の編集を確定してから、新しい付箋の編集を始める", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await user.click(screen.getByRole("button", { name: "付箋を追加" }));
     await user.keyboard("1枚目");
 
@@ -134,7 +149,7 @@ describe("付箋の編集", () => {
 describe("付箋の移動", () => {
   test("つまみをドラッグして手を離すと、付箋がその位置に残る", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     // jsdom では見えている範囲の大きさが 0 なので、付箋はボードの左上 (0, 0) に置かれる。
     await addNoteWithText(user, "メモ");
     const handle = screen.getByRole("button", { name: "付箋を動かす" });
@@ -158,7 +173,7 @@ describe("付箋の移動", () => {
 describe("付箋の削除", () => {
   test("削除ボタンを押すと、その付箋だけが消える", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await addNoteWithText(user, "1枚目");
     await addNoteWithText(user, "2枚目");
 
@@ -171,7 +186,7 @@ describe("付箋の削除", () => {
 
   test("編集中にほかの付箋の削除ボタンを押すと、今の編集を確定してから、その付箋を消す", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await addNoteWithText(user, "消す付箋");
     await user.click(screen.getByRole("button", { name: "付箋を追加" }));
     await user.keyboard("編集中");

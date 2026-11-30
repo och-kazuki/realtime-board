@@ -103,6 +103,21 @@ describe("自分の操作", () => {
     expect(state.confirmedNotes).toEqual([movedP, r]);
   });
 
+  test.each<{ description: string; before: SyncAction[] }>([
+    { description: "snapshot が届く前", before: [] },
+    {
+      description: "接続が閉じたあと",
+      before: [snapshotOf([p]), { type: "closed" }],
+    },
+  ])(
+    "接続していないときに送った操作は、確定待ちに加えない（$description）",
+    ({ before }) => {
+      const state = reduceAll([...before, ...operations.map(sent)]);
+
+      expect(state.pendingOperations).toEqual([]);
+    },
+  );
+
   test("受け付けられなかった操作は確定待ちから除き、表示する一覧からも消える", () => {
     const create: ClientMessage = {
       type: "note.create",
